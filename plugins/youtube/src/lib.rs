@@ -26,7 +26,7 @@ const MAX_FEEDS: usize = 40;
 /// Fetches spent in one refresh, inside the host's 64.
 const FETCH_BUDGET: usize = 60;
 /// Fetches kept back from feeds so a few pictures can still be checked.
-const ART_RESERVE: usize = 8;
+const ART_RESERVE: usize = 4;
 const ART_CHECKS: usize = 20;
 /// Pages of fifty subscriptions read, so a very long list does not use the refresh up.
 const MAX_SUB_PAGES: usize = 6;
@@ -50,7 +50,7 @@ impl sdk::Plugin for YouTube {
             publisher_name: "Lounge".into(),
             kinds: vec![Kind::Content],
             fetch_hosts: vec!["www.youtube.com".into(), "m.youtube.com".into(), "*.ytimg.com".into(), "oauth2.googleapis.com".into(), "www.googleapis.com".into()],
-            refresh_minutes: 30,
+            refresh_minutes: 15,
             rows: vec![
                 RowSpec { id: "new".into(), title: "Nuevo en YouTube".into(), style: RowStyle::Landscape },
                 RowSpec { id: "playlists".into(), title: "Tus playlists en YouTube".into(), style: RowStyle::Landscape },
@@ -77,7 +77,7 @@ impl sdk::Plugin for YouTube {
                 SettingSpec { key: "subscriptions".into(), label: "Suscripciones".into(), kind: SettingKind::Toggle, required: false, help: Some("Videos nuevos de los canales a los que estás suscrito, en Nuevo en YouTube.".into()), default: Some("true".into()) },
                 SettingSpec { key: "playlists".into(), label: "Fila de playlists".into(), kind: SettingKind::Toggle, required: false, help: Some("Tus propias playlists. Ver más tarde no es expuesta por YouTube.".into()), default: Some("true".into()) },
                 SettingSpec { key: "liked".into(), label: "Fila de Me gusta".into(), kind: SettingKind::Toggle, required: false, help: None, default: Some("false".into()) },
-                SettingSpec { key: "per_source".into(), label: "Videos por canal".into(), kind: SettingKind::Number, required: false, help: None, default: Some("4".into()) },
+                SettingSpec { key: "per_source".into(), label: "Videos por canal".into(), kind: SettingKind::Number, required: false, help: None, default: Some("2".into()) },
                 SettingSpec { key: "days".into(), label: "Solo los últimos … días".into(), kind: SettingKind::Number, required: false, help: Some("0 muestra los videos más recientes sin importar su antigüedad.".into()), default: Some("30".into()) },
                 SettingSpec { key: "shorts".into(), label: "Incluir Shorts".into(), kind: SettingKind::Toggle, required: false, help: None, default: Some("false".into()) },
             ],
@@ -98,7 +98,7 @@ impl sdk::Plugin for YouTube {
         if sources.is_empty() && account.is_none() {
             return Err("Nada que mostrar aún. Agrega un enlace o ID de canal, o un Google Client ID en los ajustes del plugin.".into());
         }
-        let per_source = number_setting("per_source", 4).clamp(1, 15) as usize;
+        let per_source = number_setting("per_source", 2).clamp(1, 15) as usize;
         let days = number_setting("days", 30).clamp(0, 3_650);
         let since = if days == 0 { 0 } else { ctx.now_ms - days * 86_400_000 };
         let shorts = host::setting("shorts").is_some_and(|v| v == "true");

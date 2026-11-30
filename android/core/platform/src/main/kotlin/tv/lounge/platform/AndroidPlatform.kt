@@ -55,7 +55,11 @@ class AndroidPlatform(private val context: Context) : Platform {
         val intent = Intent(Intent.ACTION_MAIN).apply {
             component = ComponentName(`package`, activity)
             addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+            addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP
+            )
         }
         start(intent) { launchByPackage(`package`) }
     }
@@ -64,7 +68,11 @@ class AndroidPlatform(private val context: Context) : Platform {
         val intent = context.packageManager.getLeanbackLaunchIntentForPackage(`package`)
             ?: context.packageManager.getLaunchIntentForPackage(`package`)
             ?: throw PlatformException.Failed("No launch intent for $`package`")
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(
+            Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED or
+                Intent.FLAG_ACTIVITY_CLEAR_TOP
+        )
         start(intent, null)
     }
 
